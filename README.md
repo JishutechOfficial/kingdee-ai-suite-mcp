@@ -68,7 +68,7 @@ tests/              离线测试
 
 ## 快速开始
 
-无需 pip 安装，完整步骤见 [docs/安装与接入.md](docs/安装与接入.md)。
+无需 pip 安装。完整说明见 **[docs/INSTALL.md](docs/INSTALL.md)**：中美用户量前 5 的 AI 平台（豆包、千问、DeepSeek、腾讯元宝、Kimi；ChatGPT、Gemini、Meta AI、Claude、Microsoft Copilot）逐个写明能否接入、在哪里配置、怎么写，不支持的给出替代方式（Cherry Studio、Chatbox、WorkBuddy、VS Code 等）；另含金蝶 ERP 首次只读实测步骤与排错。
 
 ```powershell
 python -m unittest discover -s tests      # 离线测试，不连接任何系统
