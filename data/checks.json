@@ -1,0 +1,19 @@
+{
+  "_note": "地图节点 code → 回读检查。form 用 kd_form_catalog 里的 form_id；组织过滤由服务自动追加，不要写进 filter。verified=false 表示表单端点或字段还没在 DEMO 实测。状态码按苍穹惯例 A 暂存 / B 已提交 / C 已审核。",
+  "checks": [
+    {"node": "MD.MATERIAL", "desc": "本组织有物料", "form": "bd_material", "min_count": 1, "verified": false},
+    {"node": "MD.PARTNER", "desc": "本组织有客户", "form": "bd_customer", "min_count": 1, "verified": false},
+    {"node": "MD.PARTNER", "desc": "本组织有供应商", "form": "bd_supplier", "min_count": 1, "verified": false},
+    {"node": "PUR.CHAIN", "desc": "有已审核采购订单", "form": "pm_purorderbill", "filter": "billstatus = 'C'", "min_count": 1, "verified": false},
+    {"node": "PUR.CHAIN", "desc": "有已审核采购入库单", "form": "im_purinbill", "filter": "billstatus = 'C'", "min_count": 1, "verified": false},
+    {"node": "PUR.CHAIN", "desc": "有已审核应付单", "form": "ap_finapbill", "filter": "billstatus = 'C'", "min_count": 1, "verified": false},
+    {"node": "PUR.PAYMENT", "desc": "有已审核付款单", "form": "cas_paybill", "filter": "billstatus = 'C'", "min_count": 1, "verified": false},
+    {"node": "SAL.CHAIN", "desc": "有已审核销售订单", "form": "sm_salorder", "filter": "billstatus = 'C'", "min_count": 1, "verified": false},
+    {"node": "SAL.CHAIN", "desc": "有已审核销售出库单", "form": "im_saloutbill", "filter": "billstatus = 'C'", "min_count": 1, "verified": false},
+    {"node": "SAL.CHAIN", "desc": "有已审核应收单", "form": "ar_finarbill", "filter": "billstatus = 'C'", "min_count": 1, "verified": false},
+    {"node": "SAL.RECEIPT", "desc": "有已审核收款单", "form": "cas_recbill", "filter": "billstatus = 'C'", "min_count": 1, "verified": false},
+    {"node": "MFG.ORDER", "desc": "有生产工单", "form": "pom_mftorder", "min_count": 1, "verified": false},
+    {"node": "MFG.ORDER", "desc": "有已审核完工入库单", "form": "im_mdc_mftmanuinbill", "filter": "billstatus = 'C'", "min_count": 1, "verified": false},
+    {"node": "FIN.VOUCHER.GENERATE", "desc": "没有未审核凭证", "form": "gl_voucher", "filter": "billstatus <> 'C'", "max_count": 0, "verified": false}
+  ]
+}

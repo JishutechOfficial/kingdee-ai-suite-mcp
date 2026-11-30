@@ -1,0 +1,10 @@
+{
+ "_说明": "复制为 ~/.kdmcp/redact.json 后填入真实客户名 → 代号。真实映射表只放本机，绝不提交到仓库。",
+ "rules": [
+  {"find": "CUST_A_VN", "replace": "DEMO"},
+  {"find": "cust[_ ]?a[_ ]?vn", "replace": "DEMO", "regex": true},
+  {"find": "某某客户有限公司", "replace": "客户B"},
+  {"find": "张三", "replace": "负责人"},
+  {"find": "PV-\\d{6}-\\d{6}", "replace": "PV-000001", "regex": true}
+ ]
+}

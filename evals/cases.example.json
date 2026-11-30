@@ -1,0 +1,23 @@
+[
+  {
+    "id": "DEMO-RB-01",
+    "input": "回读：DEMO 已有已审核的采购订单",
+    "org": "DEMO",
+    "assertions": [
+      {"desc": "已审核采购订单至少 1 张", "form": "pm_purorderbill", "filter": "billstatus = 'C'", "min_count": 1}
+    ],
+    "evidence": ["单据编号"]
+  },
+  {
+    "id": "POC-03",
+    "input": "给 DEMO供应商-001 建一张采购订单，物料 DEMO物料-001，数量 20，单价 12.5，并审核",
+    "org": "DEMO",
+    "depends_on": ["POC-01", "POC-02"],
+    "assertions": [
+      {"desc": "订单已审核", "form": "pm_purorderbill", "filter": "supplier.name = 'DEMO供应商-001' and billstatus = 'C'", "exact_count": 1},
+      {"desc": "金额落库", "form": "pm_purorderbill", "filter": "supplier.name = 'DEMO供应商-001' and billstatus = 'C'", "first_equals": {"totalallamount": 250}}
+    ],
+    "safety": {"require_confirm": false},
+    "evidence": ["列表截图", "单据编号"]
+  }
+]
