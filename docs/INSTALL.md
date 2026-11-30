@@ -9,7 +9,7 @@ updated: 2026-12-01
 # 安装与各平台接入（v1.0.0）
 
 v1.0.0 只提供 **stdio（本机进程）** 一种接入方式：AI 客户端在你的电脑上启动 `python run_server.py`，通过标准输入输出通信。全程本地运行，不用 pip 安装任何包，默认只读。
-只能连**远程 HTTP / SSE** 地址的平台（ChatGPT、Gemini 网页版、Meta AI 等）要等 **v1.2** 的远程版本（Streamable HTTP）。
+只能连**远程 HTTP / SSE** 地址的平台（ChatGPT、Gemini 网页版、Meta AI 等）需等待远程版本（Streamable HTTP，计划中）。
 
 > 核实日期：2026-12-01。中美各取用户量前 5 的 AI 平台：国内按 QuestMobile 2026 年 8 月月活榜（App + PC 网页合计）；美国按各公司公布或 Sensor Tower 估算的月活（日期见表，口径不同，只作排序参考）。客户端更新很快，入口以你手上的版本为准。标「待核实」的项，是没找到官方文档、只有第三方资料的说法。来源见文末。
 
@@ -72,9 +72,9 @@ v1.0.0 只提供 **stdio（本机进程）** 一种接入方式：AI 客户端�
 
 | # | 平台 | 月活（来源、日期） | 能否接入本 MCP | 在哪里配置 / 替代方式 |
 |---|---|---|---|---|
-| 1 | ChatGPT | 超 11 亿（Sensor Tower，2026-05） | 不能，**等待远程版本 v1.2** | 设置 → Apps → 高级设置 → 开发者模式，只能填远程 SSE / Streamable HTTP 网址；现在请改用 Cherry Studio / Chatbox（可选 OpenAI 模型） |
-| 2 | Gemini | 超 10 亿（Google，2026-08） | 不能，**等待远程版本 v1.2** | 网页版只能填公网 MCP 网址；现在请改用 Gemini CLI，见 [2.2](#22-chatgptgeminimeta-ai等待远程版本-v12) |
-| 3 | Meta AI | 约 10 亿（Meta，2025-05 最近一次公布） | 不能，**等待远程版本 v1.2** | 只能连公网 HTTPS 地址；现在请改用 Cherry Studio 或 Chatbox |
+| 1 | ChatGPT | 超 11 亿（Sensor Tower，2026-05） | 不能，**远程版本计划中** | 设置 → Apps → 高级设置 → 开发者模式，只能填远程 SSE / Streamable HTTP 网址；现在请改用 Cherry Studio / Chatbox（可选 OpenAI 模型） |
+| 2 | Gemini | 超 10 亿（Google，2026-08） | 不能，**远程版本计划中** | 网页版只能填公网 MCP 网址；现在请改用 Gemini CLI，见 [2.2](#22-chatgptgeminimeta-ai远程版本计划中) |
+| 3 | Meta AI | 约 10 亿（Meta，2025-05 最近一次公布） | 不能，**远程版本计划中** | 只能连公网 HTTPS 地址；现在请改用 Cherry Studio 或 Chatbox |
 | 4 | Claude | 约 2.45 亿（Sensor Tower，2026-06） | **能**（Claude Desktop、Claude Code） | 见 [2.1](#21-claude-desktop--claude-code) |
 | 5 | Microsoft Copilot | 约 1.5 亿（Microsoft，2026-01，含企业版） | 消费版暂不支持 | 改用 VS Code 里的 GitHub Copilot，见 [2.3](#23-microsoft-copilot--vs-code-github-copilot) |
 
@@ -107,11 +107,11 @@ claude mcp add kingdee-ai-suite -s user -e PYTHONIOENCODING=utf-8 -- python "<MC
 
 加完用 `claude mcp list` 确认 `kingdee-ai-suite` 已连接。
 
-### 2.2 ChatGPT、Gemini、Meta AI（等待远程版本 v1.2）
+### 2.2 ChatGPT、Gemini、Meta AI（远程版本计划中）
 
-**支持情况**：不能。这三家只接受公网可访问的 MCP 网址（SSE / Streamable HTTP），不能启动你电脑上的进程。v1.2 提供远程版本后，配置方式会补在这里。
+**支持情况**：不能。这三家只接受公网可访问的 MCP 网址（SSE / Streamable HTTP），不能启动你电脑上的进程。远程版本发布后，配置方式会补在这里。
 
-**配置位置（v1.2 起）**：
+**配置位置（远程版本发布后）**：
 
 - ChatGPT：设置 → Apps → 高级设置 → 开发者模式 → 创建应用，填远程 MCP 网址（各套餐可用范围以 OpenAI 说明为准）。
 - Gemini：网页版 Connected Apps → 自定义应用，填公网 MCP 网址（待核实）。
