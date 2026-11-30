@@ -1,0 +1,11 @@
+{
+  "mcpServers": {
+    "kingdee-ai-suite": {
+      "command": "python",
+      "args": ["<MCP 安装目录>\\run_server.py"],
+      "env": {
+        "PYTHONIOENCODING": "utf-8"
+      }
+    }
+  }
+}
