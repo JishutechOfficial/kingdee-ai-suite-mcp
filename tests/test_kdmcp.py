@@ -23,7 +23,7 @@ ROWS = {
     "pm_purorderbill": [
         {"billno": "PO-001", "billstatus": "C", "org_number": "DEMO", "totalallamount": 250},
         {"billno": "PO-002", "billstatus": "A", "org_number": "DEMO", "totalallamount": 100},
-        {"billno": "PO-999", "billstatus": "C", "org_number": "QHJJ", "totalallamount": 1},
+        {"billno": "PO-999", "billstatus": "C", "org_number": "DEMO2", "totalallamount": 1},
     ],
 }
 
@@ -162,7 +162,7 @@ class AdapterTests(unittest.TestCase):
 
     def test_other_org_refused(self):
         a = self.app()
-        out, err = call(a, "kd_query", form="pm_purorderbill", org="QHJJ")
+        out, err = call(a, "kd_query", form="pm_purorderbill", org="DEMO2")
         self.assertTrue(err)
         self.assertFalse([c for c in FakeCosmic.calls if c[0].endswith("/query")])
 
@@ -216,7 +216,7 @@ class AdapterTests(unittest.TestCase):
         out, err = call(a, "kd_bill_operate", form="pm_purorderbill", ops=["unaudit"], number="PO-001")
         self.assertTrue(err)  # medium 超过默认 max_risk=low
         out, err = call(a, "kd_bill_operate", form="pm_purorderbill", ops=["save"],
-                        payload={"billno": "PO-X", "org": {"number": "QHJJ"}})
+                        payload={"billno": "PO-X", "org": {"number": "DEMO2"}})
         self.assertIn("跨组织", out["error"])
         out, err = call(a, "kd_bill_operate", form="pm_purorderbill", ops=["audit"], number="PO-999")
         self.assertIn("找不到", out["error"])
