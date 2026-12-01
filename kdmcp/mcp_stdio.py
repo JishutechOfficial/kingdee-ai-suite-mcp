@@ -39,6 +39,14 @@ class StdioServer:
             for r in replies:
                 self._write(stdout, self.outbound(r) if self.outbound else r)
 
+    def serve_http(self, **opts):
+        """Streamable HTTP 方式提供服务（见 mcp_http.py）。消息处理和出口脱敏与 stdio 完全相同。"""
+        from .mcp_http import serve_http
+
+        def serialize(r):
+            return json.dumps(self.outbound(r) if self.outbound else r, ensure_ascii=False)
+        return serve_http(self.handle, serialize, name=self.name, **opts)
+
     @staticmethod
     def _write(stdout, obj):
         stdout.write(json.dumps(obj, ensure_ascii=False) + "\n")

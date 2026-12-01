@@ -5,3 +5,14 @@ __pycache__/
 logs/
 reports/
 redact.json
+.kdmcp/
+.jishutech/
+*.bak
+*.bak-*/
+.venv/
+venv/
+env/
+*.log
+mcp.json
+.env.*
+!.env.example

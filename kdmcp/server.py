@@ -12,10 +12,13 @@ from .core.guard import OrgGuard
 from .core.knowledge import Knowledge
 from .core.redact import load_redactor
 from .mcp_stdio import StdioServer
+from . import setup_hooks
+from .config import load_config
 
 PKG_DIR = Path(__file__).resolve().parent.parent
 
 INSTRUCTIONS = """金蝶AI套件 MCP（当前产品线见 kd_status）。用法纪律：
+0. 没配置或报「缺少配置」时调用 kd_setup：它在用户浏览器里打开本机配置页，由用户本人填写并保存，保存后立即生效、不用重启。不要向用户索要密钥，也不要让用户把密钥发到对话里。
 1. 开工先 kd_status：看产品线、允许组织、写开关、知识库是否加载。
 2. 做某个实施节点前先 kd_preflight：看依赖、是否不可逆、挂接 PIT 的判定规则（当提交前检查清单），需要原文时 kd_sop_read。
 3. 任何报错原文先 kd_pit_match：高置信命中就照 next_step 做并写明 PIT 编号；没命中再分析，并用 kd_pit_draft 起草 PIT 草稿（必须填 error_signature / next_step）。
@@ -71,6 +74,7 @@ class ToolRegistry:
         return [t for t in self.tools.values() if t.group != "write" or self.app.cfg.enable_write]
 
     def call(self, name, args):
+        self.app.reload_if_changed()
         tool = self.tools.get(name)
         if not tool:
             return self.app.redactor.apply(_result({"error": f"未知工具 {name}"}, True))
@@ -101,16 +105,32 @@ class App:
         self.cfg = cfg
         self.redactor = load_redactor(cfg.env, cfg.redact_file)
         self.knowledge = Knowledge(cfg.knowledge_root, cfg.map_json)
-        self.guard = OrgGuard(cfg.allowed_orgs)
         self.audit = AuditLog(cfg.log_dir)
+        self._apply(cfg)
+        self.checks = self._load_checks()
+        self.registry = ToolRegistry(self)
+        self._register()
+
+    def _apply(self, cfg):
+        """按配置建立组织边界与适配器（启动时、配置向导保存后各调一次）。"""
+        self.cfg = cfg
+        self.guard = OrgGuard(cfg.allowed_orgs)
         try:
             self.adapter = create_adapter(cfg.product, cfg.env)
             self.adapter_error = None
         except AdapterError as e:
             self.adapter, self.adapter_error = None, str(e)
-        self.checks = self._load_checks()
-        self.registry = ToolRegistry(self)
-        self._register()
+        self._fp = setup_hooks.fingerprint() if cfg.from_os else None
+
+    def reload_if_changed(self):
+        """配置向导保存后，下一次调用工具时自动生效，不用重启 MCP 客户端。"""
+        if not self.cfg.from_os or setup_hooks.fingerprint() == self._fp:
+            return False
+        new = load_config()
+        if (new.knowledge_root, new.map_json) != (self.cfg.knowledge_root, self.cfg.map_json):
+            self.knowledge = Knowledge(new.knowledge_root, new.map_json)
+        self._apply(new)
+        return True
 
     # ---------- 公共 ----------
     def _load_checks(self):
@@ -127,13 +147,9 @@ class App:
         out = e.to_dict()
         if isinstance(e, NotConfigured):
             msg = str(e)
-            if "KDMCP_ALLOWED_ORGS" in msg:
-                out["how_to_fix"] = "设置环境变量 KDMCP_ALLOWED_ORGS=DEMO（逗号分隔多个），然后重启 MCP 客户端"
-            elif "缺少环境变量" in msg:
-                out["how_to_fix"] = ("在本机用户环境变量或 MCP 客户端配置的 env 段补齐上面列出的变量，重启 MCP 客户端；"
-                                     "可先运行 scripts\\doctor.cmd 自检。密钥不要写进任何文件。")
-            else:
-                out["how_to_fix"] = "运行 scripts\\doctor.cmd 查看配置状态"
+            out["how_to_fix"] = ("调用 kd_setup 打开配置向导，请用户本人填写并保存（保存后立即生效，不用重启）。"
+                                 "不要让用户把密钥发到对话里。")
+            out["setup"] = setup_hooks.store.status("kingdee", env=setup_hooks.env_overrides())
         raw = " ".join(str(x) for x in (e.raw, str(e)) if x)
         out["pit_matches"] = self.knowledge.match_error(raw, top=3)
         return out
@@ -176,6 +192,11 @@ class App:
         r = self.registry.add
         k = self.knowledge
         # 系统
+        r(Tool("kd_setup", "打开配置向导",
+               "在用户电脑的浏览器里打开本机配置页（只监听 127.0.0.1，一次性链接），由用户本人填写金蝶地址、认证信息、允许的组织等。"
+               "密钥存进系统凭据管理器；配置所有 AI 客户端共用，填一次即可；保存后下一次调用工具即生效。"
+               "没配置、缺配置、或用户想修改连接时调用。返回链接，浏览器没自动打开时把链接给用户。",
+               _obj(), "read_only", self.t_setup, "system"))
         r(Tool("kd_status", "状态与配置", "产品线、允许组织、写开关、知识库加载情况、适配器连接配置（不含密钥）。开工先调。",
                _obj(), "read_only", self.t_status, "system"))
         # 知识层（离线，产品线无关）
@@ -269,8 +290,12 @@ class App:
                "low", self.t_operate, "write"))
 
     # ---------- 实现 ----------
+    def t_setup(self):
+        return setup_hooks.open_wizard()
+
     def t_status(self):
         return {
+            "setup": setup_hooks.store.status("kingdee", env=setup_hooks.env_overrides()),
             "server": {"name": "kingdee-ai-suite-mcp", "version": __version__},
             "config": self.cfg.public(),
             "products": list_products(),

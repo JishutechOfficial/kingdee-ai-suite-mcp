@@ -1,4 +1,6 @@
-"""配置只从环境变量读取。密钥绝不写进代码、仓库、日志或知识库。
+"""配置来源（高 → 低）：进程环境变量 > 共享配置（配置向导写入，见 kdmcp/setup_hooks.py 与 jishu_setup/）。
+密钥绝不写进代码、仓库、日志或知识库：配置向导把密钥存进系统凭据管理器。
+推荐用配置向导填写：让 AI 调用 kd_setup，或运行 scripts/setup.cmd。下面的变量名同时是共享配置里的键名。
 
 通用：
   KDMCP_PRODUCT            产品线适配器，默认 aisuite（目前唯一实现）
@@ -36,6 +38,7 @@ class Config:
     log_dir: Path = Path.home() / ".kdmcp" / "logs"
     redact_file: Path | None = None
     env: dict = field(default_factory=dict)  # 适配器自己取专属变量
+    from_os: bool = False                    # True = 读的是本机环境 + 共享配置（可热重载）
 
     def public(self):
         """可展示的配置（无密钥）。"""
@@ -53,7 +56,11 @@ class Config:
 
 def load_config(env=None) -> Config:
     from_os = env is None
-    env = dict(os.environ if env is None else env)
+    if from_os:
+        from .setup_hooks import merged_env
+        env = merged_env()
+    else:
+        env = dict(env)
     rf = env.get("KDMCP_REDACT_FILE")
     if rf:
         rf = Path(rf)
@@ -87,4 +94,5 @@ def load_config(env=None) -> Config:
         log_dir=Path(env.get("KDMCP_LOG_DIR") or (Path.home() / ".kdmcp" / "logs")),
         redact_file=rf or None,
         env=env,
+        from_os=from_os,
     )
