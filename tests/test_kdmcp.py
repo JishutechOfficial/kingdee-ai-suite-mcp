@@ -441,5 +441,26 @@ class PitParsingTests(unittest.TestCase):
                     "im_otheroutbill", "im_adjustbill", "im_assembbill", "im_disassemblebill", "im_oeminbill"):
             self.assertIn(fid, ids)
 
+    def test_sales_forms_in_catalog(self):
+        from kdmcp.adapters.aisuite.forms import load_forms
+        forms = {f.form_id: f for f in load_forms()}
+        for fid in ("sm_simulatequote", "sm_quotationbill", "conm_salcontract", "conm_xsalcontract",
+                    "sm_salorder", "im_saloutbill", "im_salreceiptbill", "sm_returnapply"):
+            self.assertIn(fid, forms)
+        from kdmcp.adapters.aisuite.forms import BUILTIN
+        ids = [f.form_id for f in BUILTIN]
+        self.assertEqual(len(ids), len(set(ids)))
+        self.assertIn("模拟报价向导", forms["sm_simulatequote"].note)
+        self.assertIn("合同生效", forms["conm_salcontract"].note)
+        self.assertIn("交货在途", forms["im_salreceiptbill"].note)
+        self.assertIn("im_saloutbill", forms["sm_returnapply"].note)
+
+    def test_effective_is_high_risk(self):
+        from kdmcp.core import risk
+        for d in ("销售合同变更单生效", "合同生效"):
+            self.assertEqual(risk.classify(description=d)["tier"], "high")
+            self.assertFalse(risk.classify(description=d)["mcp_will_execute"])
+
+
 if __name__ == "__main__":
     unittest.main()
