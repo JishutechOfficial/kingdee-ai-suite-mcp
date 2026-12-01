@@ -88,7 +88,7 @@ class Knowledge:
         text = path.read_text(encoding="utf-8")
         meta, body = parse_frontmatter(text)
         pid = meta.get("pit_id") or path.name.split("_")[0]
-        title = re.sub(r"^#\s*PIT-\d+\s*", "", next((l for l in body.splitlines() if l.startswith("# ")), "")).strip()
+        title = re.sub(r"^#\s*PIT-[A-Z]*\d+\s*", "", next((l for l in body.splitlines() if l.startswith("# ")), "")).strip()
         p = self.pits.setdefault(pid, {"pit_id": pid})
         sigs = meta.get("error_signature") or []
         if isinstance(sigs, str):
@@ -98,8 +98,9 @@ class Knowledge:
         for line in body.splitlines():
             if any(k in line for k in ("报错", "原文", "提示", "报 ")):
                 auto += _TICK.findall(line) + _QUOTE.findall(line)
+        # 标题里的短引用多是界面名（单据名、按钮名），当签名会误报；只收 8 字以上的
         for t in (title, p.get("title") or ""):
-            auto += _QUOTE.findall(t)
+            auto += [q for q in _QUOTE.findall(t) if len(_norm(q)) >= 8]
         signatures = list(p.get("signatures") or [])
         for s in list(sigs) + auto:
             s = s.strip()
