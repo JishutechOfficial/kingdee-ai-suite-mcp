@@ -406,5 +406,40 @@ class RedactionTests(unittest.TestCase):
             self.assertClean(a.registry.call(name, args)["content"][0]["text"])
 
 
+
+class PitParsingTests(unittest.TestCase):
+    """标题里的短界面名不能当报错签名；非数字编号（临时编号）也要正确取标题。"""
+
+    def test_short_title_quotes_not_signatures(self):
+        import tempfile
+        from pathlib import Path as _P
+        from kdmcp.core.knowledge import Knowledge
+        with tempfile.TemporaryDirectory() as d:
+            pit = _P(d) / "04_踩坑库" / "PIT"
+            pit.mkdir(parents=True)
+            (pit / "PIT-IV02_demo.md").write_text(
+                "---\npit_id: PIT-IV02\npit_status: verified\n---\n"
+                "# PIT-IV02　分步调出单下推的默认目标是「其他出库单」，不是「分步调入单」\n\n"
+                "- 解法：下拉改成分步调入单再确定。\n", encoding="utf-8")
+            (pit / "PIT-IV01_demo.md").write_text(
+                "---\npit_id: PIT-IV01\npit_status: verified\n---\n"
+                "# PIT-IV01　出库申请单提交报「领用部门和客户不能同时为空。」\n\n"
+                "- 解法：表头领用部门选部门后重新提交。\n", encoding="utf-8")
+            k = Knowledge(_P(d), None)
+            self.assertEqual(k.pits["PIT-IV02"]["signatures"], [])
+            self.assertFalse(k.pits["PIT-IV02"]["title"].startswith("#"))
+            self.assertIn("领用部门和客户不能同时为空。", k.pits["PIT-IV01"]["signatures"])
+            hits = k.match_error("采购订单下推其他出库单")
+            self.assertFalse([h for h in hits if h.get("pit_id") == "PIT-IV02" and h.get("confidence") == "high"])
+            hits = k.match_error("领用部门和客户不能同时为空。")
+            self.assertEqual(hits[0]["pit_id"], "PIT-IV01")
+
+    def test_inventory_forms_in_catalog(self):
+        from kdmcp.adapters.aisuite.forms import load_forms
+        ids = {f.form_id for f in load_forms()}
+        for fid in ("im_transapply", "im_transoutbill", "im_transinbill", "im_outapplybill",
+                    "im_otheroutbill", "im_adjustbill", "im_assembbill", "im_disassemblebill", "im_oeminbill"):
+            self.assertIn(fid, ids)
+
 if __name__ == "__main__":
     unittest.main()
