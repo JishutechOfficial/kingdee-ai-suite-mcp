@@ -58,6 +58,31 @@ BUILTIN = [
     FormInfo("im_oeminbill", "受托加工材料入库单", app="im", aliases=["受托加工材料入库单", "受托入库"],
              org_filter="org.number = '{org}'", org_row_keys=_ORG_KEYS, verified=False,
              note="formId 从网页 DOM 读到；退料单与入库单共用编号序列，推断共用表单，未实测"),
+    # 销售管理分支单据：form_id 已在 DEMO 网页端实测，OpenAPI 路径仍未实测，所以 verified=False。
+    # 销售订单（sm_salorder）、销售出库单（im_saloutbill）见上方条目。
+    FormInfo("sm_simulatequote", "模拟报价单", app="sm", aliases=["模拟报价单", "模拟报价"],
+             org_filter="org.number = '{org}'", org_row_keys=_ORG_KEYS, verified=False,
+             note="网页端 formId 已实测；列表没有新增，只能走 销售管理→模拟报价向导（第 2 步先点「缺省方案」才能下一步）；"
+                  "生成后点「重算」汇总 BOM 价格再保存/提交/审核；下推默认目标=销售报价单"),
+    FormInfo("sm_quotationbill", "销售报价单", app="sm", aliases=["销售报价单", "报价单"],
+             org_filter="org.number = '{org}'", org_row_keys=_ORG_KEYS, verified=False,
+             note="网页端 formId 已实测；下推默认目标=销售合同"),
+    FormInfo("conm_salcontract", "销售合同", app="conm", aliases=["销售合同"],
+             org_filter="org.number = '{org}'", org_row_keys=_ORG_KEYS, verified=False,
+             note="网页端 formId 已实测；「合同名称」必填且默认为空；审核后还要 合同处理→合同生效 才能变更或下推；"
+                  "下推默认目标不是销售订单，要手动选；下推报「网络互斥失败」时先关掉打开源单/变更单的页签"),
+    FormInfo("conm_xsalcontract", "销售合同变更单", app="conm", aliases=["销售合同变更单", "合同变更单"],
+             org_filter="org.number = '{org}'", org_row_keys=_ORG_KEYS, verified=False,
+             note="网页端 formId 已实测；业务操作→变更 自动生成暂存变更单→保存→提交（变更原因在提交时校验）→审核→生效；"
+                  "生效后无法撤回，属高风险；变更后的数量会带到下游订单（销售订单变更同样套路）"),
+    FormInfo("im_salreceiptbill", "销售签收单", app="im", aliases=["销售签收单", "签收单"],
+             org_filter="org.number = '{org}'", org_row_keys=_ORG_KEYS, verified=False,
+             note="网页端 formId 已实测；由销售出库单「整单签收」生成，整单签收只对单据类型=销售交货在途单（库存事务=销售交货在途）有效；"
+                  "在途单要填入库仓库，审核→交货确认→整单签收"),
+    FormInfo("sm_returnapply", "销售退货申请单", app="sm", aliases=["销售退货申请单", "退货申请单", "退货申请"],
+             org_filter="org.number = '{org}'", org_row_keys=_ORG_KEYS, verified=False,
+             note="网页端 formId 已实测；从原销售出库单下推（自动匹配规则，数量默认整单退）；"
+                  "再下推时目标选销售出库单（im_saloutbill），生成的就是销售退货单，仓库和出库库存类型取原出库单"),
     FormInfo("im_mdc_mftmanuinbill", "完工入库单", app="im", aliases=["完工入库单", "生产入库单"],
              org_filter="org.number = '{org}'", org_row_keys=_ORG_KEYS, verified=False,
              note="表单标识按命名惯例推测，实测前不可信"),
