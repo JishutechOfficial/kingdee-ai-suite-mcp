@@ -5554,7 +5554,7 @@ boot
   const P_FK = K.FieldKit, P_FMT = K.fmt, P_BRAND = K.BRAND;
   /**
    * 打印预览：A4 纵向，页眉（公司、单据名、单号、日期）→ 表头字段 → 明细表（超过一页自动分页、每页重复表头）
-   * → 合计（人民币附大写）→ 备注 → 签字栏；页脚「第 i 页 / 共 n 页 · 打印时间 · 打印人」。对标金蝶 / 用友套打的标准样式。
+   * → 合计（人民币附大写）→ 备注 → 签字栏；页脚「第 i 页 / 共 n 页 · 打印时间 · 打印人」。对标主流 ERP 套打的标准样式。
    */
   const PRINT_LINE_KEYS = ['lineNo', 'itemCode', 'itemName', 'spec', 'qty', 'uom', 'price', 'taxRate', 'amount', 'amountTax', 'promiseDate', 'needDate'];
   /** 人民币金额大写（财务通用算法）：12345.6 → 壹万贰仟叁佰肆拾伍元陆角 */
